@@ -13,11 +13,11 @@ public class PainelProfessores extends JPanel {
     private final CardLayout subCards = new CardLayout();
     private final JPanel container = new JPanel(subCards);
 
-    private JTextField cadNome, cadDepto;
-    private JTextField atuId, atuNome, atuDepto;
+    private EstiloSAR.CampoPilula cadNome, cadDepto;
+    private EstiloSAR.CampoPilula atuId, atuNome, atuDepto;
     private Professor profEmEdicao;
 
-    private JTextField busCampo;
+    private EstiloSAR.CampoPilula busCampo;
     private DefaultTableModel modeloTabela;
     private JTable tabela;
 
@@ -43,7 +43,7 @@ public class PainelProfessores extends JPanel {
         JPanel painel = new JPanel(new GridBagLayout());
         painel.setBackground(EstiloSAR.FUNDO_CLARO);
 
-        JPanel grid = new JPanel(new GridLayout(2, 2, 24, 24));
+        JPanel grid = new JPanel(new GridLayout(2, 2, 32, 28));
         grid.setBackground(EstiloSAR.FUNDO_CLARO);
 
         JButton btnCadastrar = EstiloSAR.criarBotaoMenu("Cadastrar");
@@ -79,31 +79,29 @@ public class PainelProfessores extends JPanel {
     private JPanel criarTelaCadastrar() {
         JPanel painel = new JPanel(new BorderLayout(10, 10));
         painel.setBackground(EstiloSAR.FUNDO_CLARO);
-        painel.setBorder(new EmptyBorder(24, 60, 24, 60));
+        painel.setBorder(new EmptyBorder(24, 48, 24, 48));
 
-        JLabel titulo = new JLabel("Professores → Cadastrar");
+        JLabel titulo = new JLabel("Dados do Professor:");
         titulo.setFont(EstiloSAR.FONTE_TITULO);
         titulo.setForeground(EstiloSAR.AZUL_ESCURO);
         painel.add(titulo, BorderLayout.NORTH);
 
-        JPanel form = new JPanel(new GridLayout(2, 2, 16, 20));
+        JPanel form = new JPanel(new GridLayout(4, 2, 24, 18));
         form.setBackground(EstiloSAR.FUNDO_CLARO);
-        form.setBorder(new EmptyBorder(40, 0, 40, 0));
+        form.setBorder(new EmptyBorder(20, 0, 20, 0));
 
-        cadNome = EstiloSAR.criarCampoTexto(20);
-        cadDepto = EstiloSAR.criarCampoTexto(20);
+        cadNome = new EstiloSAR.CampoPilula("Digite o nome:", 16);
+        cadDepto = new EstiloSAR.CampoPilula("Digite o departamento:", 16);
 
-        form.add(EstiloSAR.criarLabel("Nome:"));
         form.add(cadNome);
-        form.add(EstiloSAR.criarLabel("Departamento:"));
         form.add(cadDepto);
+        for (int i = 0; i < 6; i++) {
+            form.add(new JLabel());
+        }
 
-        JPanel centro = new JPanel(new BorderLayout());
-        centro.setBackground(EstiloSAR.FUNDO_CLARO);
-        centro.add(form, BorderLayout.NORTH);
-        painel.add(centro, BorderLayout.CENTER);
+        painel.add(form, BorderLayout.CENTER);
 
-        JPanel botoes = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
+        JPanel botoes = new JPanel(new FlowLayout(FlowLayout.RIGHT, 14, 0));
         botoes.setBackground(EstiloSAR.FUNDO_CLARO);
         JButton btnCancelar = EstiloSAR.criarBotaoCancelar("Cancelar");
         JButton btnSalvar = EstiloSAR.criarBotaoPrimario("Salvar");
@@ -121,46 +119,33 @@ public class PainelProfessores extends JPanel {
     private JPanel criarTelaAtualizar() {
         JPanel painel = new JPanel(new BorderLayout(10, 10));
         painel.setBackground(EstiloSAR.FUNDO_CLARO);
-        painel.setBorder(new EmptyBorder(24, 60, 24, 60));
+        painel.setBorder(new EmptyBorder(20, 48, 20, 48));
 
-        JPanel topo = new JPanel(new BorderLayout(8, 8));
-        topo.setBackground(EstiloSAR.FUNDO_CLARO);
-
-        JLabel titulo = new JLabel("Professores → Atualizar");
-        titulo.setFont(EstiloSAR.FONTE_TITULO);
-        titulo.setForeground(EstiloSAR.AZUL_ESCURO);
-        topo.add(titulo, BorderLayout.NORTH);
-
-        JPanel barra = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 8));
-        barra.setBackground(EstiloSAR.FUNDO_CLARO);
-        atuId = EstiloSAR.criarCampoTexto(10);
-        JButton btnBuscar = EstiloSAR.criarBotaoPrimario("Buscar por ID");
+        JPanel barraBusca = new JPanel(new BorderLayout(12, 0));
+        barraBusca.setBackground(EstiloSAR.FUNDO_CLARO);
+        atuId = new EstiloSAR.CampoPilula("Buscar professor (ID):", 18);
+        JButton btnBuscar = EstiloSAR.criarBotaoPrimario("Buscar");
         btnBuscar.addActionListener(e -> buscarParaAtualizar());
-        barra.add(EstiloSAR.criarLabel("ID do professor:"));
-        barra.add(atuId);
-        barra.add(btnBuscar);
-        topo.add(barra, BorderLayout.CENTER);
+        barraBusca.add(atuId, BorderLayout.CENTER);
+        barraBusca.add(btnBuscar, BorderLayout.EAST);
+        painel.add(barraBusca, BorderLayout.NORTH);
 
-        painel.add(topo, BorderLayout.NORTH);
-
-        JPanel form = new JPanel(new GridLayout(2, 2, 16, 20));
+        JPanel form = new JPanel(new GridLayout(4, 2, 24, 16));
         form.setBackground(EstiloSAR.FUNDO_CLARO);
-        form.setBorder(new EmptyBorder(24, 0, 24, 0));
+        form.setBorder(new EmptyBorder(20, 0, 20, 0));
 
-        atuNome = EstiloSAR.criarCampoTexto(20);
-        atuDepto = EstiloSAR.criarCampoTexto(20);
+        atuNome = new EstiloSAR.CampoPilula("Digite o nome:", 16);
+        atuDepto = new EstiloSAR.CampoPilula("Digite o departamento:", 16);
 
-        form.add(EstiloSAR.criarLabel("Nome:"));
         form.add(atuNome);
-        form.add(EstiloSAR.criarLabel("Departamento:"));
         form.add(atuDepto);
+        for (int i = 0; i < 6; i++) {
+            form.add(new JLabel());
+        }
 
-        JPanel centro = new JPanel(new BorderLayout());
-        centro.setBackground(EstiloSAR.FUNDO_CLARO);
-        centro.add(form, BorderLayout.NORTH);
-        painel.add(centro, BorderLayout.CENTER);
+        painel.add(form, BorderLayout.CENTER);
 
-        JPanel botoes = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
+        JPanel botoes = new JPanel(new FlowLayout(FlowLayout.RIGHT, 14, 0));
         botoes.setBackground(EstiloSAR.FUNDO_CLARO);
         JButton btnCancelar = EstiloSAR.criarBotaoCancelar("Cancelar");
         JButton btnSalvar = EstiloSAR.criarBotaoPrimario("Salvar");
@@ -176,29 +161,18 @@ public class PainelProfessores extends JPanel {
     }
 
     private JPanel criarTelaBuscar() {
-        JPanel painel = new JPanel(new BorderLayout(10, 10));
+        JPanel painel = new JPanel(new BorderLayout(10, 12));
         painel.setBackground(EstiloSAR.FUNDO_CLARO);
-        painel.setBorder(new EmptyBorder(20, 32, 20, 32));
+        painel.setBorder(new EmptyBorder(20, 36, 20, 36));
 
-        JPanel topo = new JPanel(new BorderLayout(8, 8));
-        topo.setBackground(EstiloSAR.FUNDO_CLARO);
-
-        JLabel titulo = new JLabel("Professores → Buscar");
-        titulo.setFont(EstiloSAR.FONTE_TITULO);
-        titulo.setForeground(EstiloSAR.AZUL_ESCURO);
-        topo.add(titulo, BorderLayout.NORTH);
-
-        JPanel barra = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 6));
+        JPanel barra = new JPanel(new BorderLayout(12, 0));
         barra.setBackground(EstiloSAR.FUNDO_CLARO);
-        busCampo = EstiloSAR.criarCampoTexto(22);
+        busCampo = new EstiloSAR.CampoPilula("Buscar professores:", 22);
         JButton btnFiltrar = EstiloSAR.criarBotaoPrimario("Buscar");
         btnFiltrar.addActionListener(e -> carregarTabela(busCampo.getText().trim()));
-        barra.add(EstiloSAR.criarLabel("Buscar professores:"));
-        barra.add(busCampo);
-        barra.add(btnFiltrar);
-        topo.add(barra, BorderLayout.CENTER);
-
-        painel.add(topo, BorderLayout.NORTH);
+        barra.add(busCampo, BorderLayout.CENTER);
+        barra.add(btnFiltrar, BorderLayout.EAST);
+        painel.add(barra, BorderLayout.NORTH);
 
         modeloTabela = new DefaultTableModel(new Object[]{"ID", "Departamento", "Nome", "Disciplinas Ministradas"}, 0) {
             @Override
@@ -210,7 +184,7 @@ public class PainelProfessores extends JPanel {
         EstiloSAR.estilizarTabela(tabela);
         painel.add(new JScrollPane(tabela), BorderLayout.CENTER);
 
-        JPanel rodape = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
+        JPanel rodape = new JPanel(new FlowLayout(FlowLayout.RIGHT, 14, 0));
         rodape.setBackground(EstiloSAR.FUNDO_CLARO);
         JButton btnVoltar = EstiloSAR.criarBotaoCancelar("Voltar");
         JButton btnRemover = EstiloSAR.criarBotaoPerigo("Remover Selecionado");

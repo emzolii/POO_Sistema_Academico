@@ -22,18 +22,13 @@ public class PainelMatriculas extends JPanel {
     private final CardLayout subCards = new CardLayout();
     private final JPanel container = new JPanel(subCards);
 
-    // Matricular
-    private JComboBox<String> matSemestre;
-    private JTextField matCodDisc, matNumAluno;
-
-    // Atualizar notas (RF3.8 extra)
-    private JTextField atuCodDisc;
+    private EstiloSAR.CampoPilula matSemestre, matCodDisc, matNumAluno;
+    private EstiloSAR.CampoPilula atuCodDisc;
     private DefaultTableModel modNotas;
     private JTable tabNotas;
     private List<Matricula> matriculasDisciplinaAtual;
 
-    // Buscar Matrícula (RF3.5)
-    private JTextField busNumAluno;
+    private EstiloSAR.CampoPilula busNumAluno;
     private DefaultTableModel modBusca;
     private JTable tabBusca;
 
@@ -59,7 +54,7 @@ public class PainelMatriculas extends JPanel {
         JPanel painel = new JPanel(new GridBagLayout());
         painel.setBackground(EstiloSAR.FUNDO_CLARO);
 
-        JPanel grid = new JPanel(new GridLayout(2, 2, 24, 24));
+        JPanel grid = new JPanel(new GridLayout(2, 2, 32, 28));
         grid.setBackground(EstiloSAR.FUNDO_CLARO);
 
         JButton btnBuscar = EstiloSAR.criarBotaoMenu("Buscar Matrícula");
@@ -72,6 +67,7 @@ public class PainelMatriculas extends JPanel {
             subCards.show(container, "BUSCAR");
         });
         btnMatricular.addActionListener(e -> {
+            matSemestre.setText("2026.1");
             matCodDisc.setText("");
             matNumAluno.setText("");
             subCards.show(container, "MATRICULAR");
@@ -94,36 +90,31 @@ public class PainelMatriculas extends JPanel {
     private JPanel criarTelaMatricular() {
         JPanel painel = new JPanel(new BorderLayout(10, 10));
         painel.setBackground(EstiloSAR.FUNDO_CLARO);
-        painel.setBorder(new EmptyBorder(24, 60, 24, 60));
+        painel.setBorder(new EmptyBorder(24, 48, 24, 48));
 
-        JLabel titulo = new JLabel("Matrículas → Matricular");
+        JLabel titulo = new JLabel("Dados da Matrícula:");
         titulo.setFont(EstiloSAR.FONTE_TITULO);
         titulo.setForeground(EstiloSAR.AZUL_ESCURO);
         painel.add(titulo, BorderLayout.NORTH);
 
-        JPanel form = new JPanel(new GridLayout(3, 2, 16, 20));
+        JPanel form = new JPanel(new GridLayout(4, 2, 24, 18));
         form.setBackground(EstiloSAR.FUNDO_CLARO);
-        form.setBorder(new EmptyBorder(30, 0, 30, 0));
+        form.setBorder(new EmptyBorder(20, 0, 20, 0));
 
-        matSemestre = new JComboBox<>(new String[]{"2026.1", "2026.2", "2027.1"});
-        matSemestre.setEditable(true);
-        matSemestre.setFont(EstiloSAR.FONTE_TEXTO);
-        matCodDisc = EstiloSAR.criarCampoTexto(16);
-        matNumAluno = EstiloSAR.criarCampoTexto(16);
+        matSemestre = new EstiloSAR.CampoPilula("Semestre (ex: 2026.1):", 12);
+        matCodDisc = new EstiloSAR.CampoPilula("Código da disciplina:", 12);
+        matNumAluno = new EstiloSAR.CampoPilula("Matrícula do aluno:", 12);
 
-        form.add(EstiloSAR.criarLabel("Selecione o semestre:"));
         form.add(matSemestre);
-        form.add(EstiloSAR.criarLabel("Código da disciplina:"));
         form.add(matCodDisc);
-        form.add(EstiloSAR.criarLabel("Matrícula do aluno:"));
         form.add(matNumAluno);
+        for (int i = 0; i < 5; i++) {
+            form.add(new JLabel());
+        }
 
-        JPanel centro = new JPanel(new BorderLayout());
-        centro.setBackground(EstiloSAR.FUNDO_CLARO);
-        centro.add(form, BorderLayout.NORTH);
-        painel.add(centro, BorderLayout.CENTER);
+        painel.add(form, BorderLayout.CENTER);
 
-        JPanel botoes = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
+        JPanel botoes = new JPanel(new FlowLayout(FlowLayout.RIGHT, 14, 0));
         botoes.setBackground(EstiloSAR.FUNDO_CLARO);
         JButton btnCancelar = EstiloSAR.criarBotaoCancelar("Cancelar");
         JButton btnSalvar = EstiloSAR.criarBotaoPrimario("Salvar");
@@ -137,27 +128,18 @@ public class PainelMatriculas extends JPanel {
     }
 
     private JPanel criarTelaAtualizarNotas() {
-        JPanel painel = new JPanel(new BorderLayout(10, 10));
+        JPanel painel = new JPanel(new BorderLayout(10, 12));
         painel.setBackground(EstiloSAR.FUNDO_CLARO);
-        painel.setBorder(new EmptyBorder(20, 32, 20, 32));
+        painel.setBorder(new EmptyBorder(20, 36, 20, 36));
 
-        JPanel topo = new JPanel(new BorderLayout(8, 8));
-        topo.setBackground(EstiloSAR.FUNDO_CLARO);
-        JLabel titulo = new JLabel("Matrículas → Lançar Notas e Situação");
-        titulo.setFont(EstiloSAR.FONTE_TITULO);
-        titulo.setForeground(EstiloSAR.AZUL_ESCURO);
-        topo.add(titulo, BorderLayout.NORTH);
-
-        JPanel barra = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 6));
+        JPanel barra = new JPanel(new BorderLayout(12, 0));
         barra.setBackground(EstiloSAR.FUNDO_CLARO);
-        atuCodDisc = EstiloSAR.criarCampoTexto(12);
-        JButton btnBuscar = EstiloSAR.criarBotaoPrimario("Buscar Disciplina");
+        atuCodDisc = new EstiloSAR.CampoPilula("Buscar disciplina (código):", 18);
+        JButton btnBuscar = EstiloSAR.criarBotaoPrimario("Buscar");
         btnBuscar.addActionListener(e -> carregarNotasDisciplina());
-        barra.add(EstiloSAR.criarLabel("Código da disciplina:"));
-        barra.add(atuCodDisc);
-        barra.add(btnBuscar);
-        topo.add(barra, BorderLayout.CENTER);
-        painel.add(topo, BorderLayout.NORTH);
+        barra.add(atuCodDisc, BorderLayout.CENTER);
+        barra.add(btnBuscar, BorderLayout.EAST);
+        painel.add(barra, BorderLayout.NORTH);
 
         modNotas = new DefaultTableModel(new Object[]{"Matrícula", "Nome", "Semestre", "Nota 1", "Nota 2", "Média", "Situação"}, 0) {
             @Override
@@ -169,7 +151,7 @@ public class PainelMatriculas extends JPanel {
         EstiloSAR.estilizarTabela(tabNotas);
         painel.add(new JScrollPane(tabNotas), BorderLayout.CENTER);
 
-        JPanel rodape = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
+        JPanel rodape = new JPanel(new FlowLayout(FlowLayout.RIGHT, 14, 0));
         rodape.setBackground(EstiloSAR.FUNDO_CLARO);
         JButton btnCancelar = EstiloSAR.criarBotaoCancelar("Cancelar");
         JButton btnSalvar = EstiloSAR.criarBotaoPrimario("Salvar Notas");
@@ -183,27 +165,18 @@ public class PainelMatriculas extends JPanel {
     }
 
     private JPanel criarTelaBuscar() {
-        JPanel painel = new JPanel(new BorderLayout(10, 10));
+        JPanel painel = new JPanel(new BorderLayout(10, 12));
         painel.setBackground(EstiloSAR.FUNDO_CLARO);
-        painel.setBorder(new EmptyBorder(20, 32, 20, 32));
+        painel.setBorder(new EmptyBorder(20, 36, 20, 36));
 
-        JPanel topo = new JPanel(new BorderLayout(8, 8));
-        topo.setBackground(EstiloSAR.FUNDO_CLARO);
-        JLabel titulo = new JLabel("Matrículas → Buscar por Aluno");
-        titulo.setFont(EstiloSAR.FONTE_TITULO);
-        titulo.setForeground(EstiloSAR.AZUL_ESCURO);
-        topo.add(titulo, BorderLayout.NORTH);
-
-        JPanel barra = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 6));
+        JPanel barra = new JPanel(new BorderLayout(12, 0));
         barra.setBackground(EstiloSAR.FUNDO_CLARO);
-        busNumAluno = EstiloSAR.criarCampoTexto(14);
+        busNumAluno = new EstiloSAR.CampoPilula("Buscar matrícula do aluno:", 18);
         JButton btnBuscar = EstiloSAR.criarBotaoPrimario("Buscar");
         btnBuscar.addActionListener(e -> buscarMatriculasAluno());
-        barra.add(EstiloSAR.criarLabel("Matrícula do aluno:"));
-        barra.add(busNumAluno);
-        barra.add(btnBuscar);
-        topo.add(barra, BorderLayout.CENTER);
-        painel.add(topo, BorderLayout.NORTH);
+        barra.add(busNumAluno, BorderLayout.CENTER);
+        barra.add(btnBuscar, BorderLayout.EAST);
+        painel.add(barra, BorderLayout.NORTH);
 
         modBusca = new DefaultTableModel(new Object[]{"Código", "Disciplina", "Semestre", "Média", "Situação"}, 0) {
             @Override
@@ -215,7 +188,7 @@ public class PainelMatriculas extends JPanel {
         EstiloSAR.estilizarTabela(tabBusca);
         painel.add(new JScrollPane(tabBusca), BorderLayout.CENTER);
 
-        JPanel rodape = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 0));
+        JPanel rodape = new JPanel(new FlowLayout(FlowLayout.RIGHT, 14, 0));
         rodape.setBackground(EstiloSAR.FUNDO_CLARO);
         JButton btnVoltar = EstiloSAR.criarBotaoCancelar("Voltar");
         btnVoltar.addActionListener(e -> mostrarMenu());
@@ -227,7 +200,11 @@ public class PainelMatriculas extends JPanel {
 
     private void realizarMatricula() {
         try {
-            String semestre = String.valueOf(matSemestre.getSelectedItem()).trim();
+            String semestre = matSemestre.getText().trim();
+            if (semestre.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Informe o semestre.", "Aviso", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
             int codDisc = Integer.parseInt(matCodDisc.getText().trim());
             int numMat = Integer.parseInt(matNumAluno.getText().trim());
 
