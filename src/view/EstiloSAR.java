@@ -146,34 +146,60 @@ public class EstiloSAR {
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
             int w = getWidth();
             int h = getHeight();
             Color corFundo = invertido ? BRANCO : AZUL_ESCURO;
             Color corFrente = invertido ? AZUL_ESCURO : BRANCO;
 
-            // Forma orgânica circular do selo SAR (igual ao SAR.pdf)
+            // Círculo principal limpo (com borda branca discreta no rodapé)
             g2.setColor(corFundo);
-            g2.fill(new Ellipse2D.Float(2, 2, w - 6, h - 6));
-            g2.fill(new Ellipse2D.Float(w * 0.48f, h * 0.42f, w * 0.48f, h * 0.48f));
+            g2.fill(new Ellipse2D.Float(2, 2, w - 4, h - 4));
+            if (!invertido) {
+                g2.setColor(BRANCO);
+                g2.setStroke(new BasicStroke(1.5f));
+                g2.draw(new Ellipse2D.Float(2, 2, w - 4, h - 4));
+            }
 
-            // Chapéu de formatura (capelo) em cima
+            // Texto "SAR" grande e centralizado
             g2.setColor(corFrente);
-            Path2D capelo = new Path2D.Float();
-            capelo.moveTo(w * 0.50f, h * 0.14f);
-            capelo.lineTo(w * 0.72f, h * 0.24f);
-            capelo.lineTo(w * 0.50f, h * 0.34f);
-            capelo.lineTo(w * 0.28f, h * 0.24f);
-            capelo.closePath();
-            g2.fill(capelo);
-
-            // Texto "SAR"
-            g2.setFont(new Font("SansSerif", Font.BOLD, Math.max(11, (int) (h * 0.30))));
+            g2.setFont(new Font("SansSerif", Font.BOLD, Math.max(12, (int) (h * 0.34))));
             FontMetrics fm = g2.getFontMetrics();
             String txt = "SAR";
             int tx = (w - fm.stringWidth(txt)) / 2;
-            int ty = (int) (h * 0.68);
+            int ty = (h + fm.getAscent() - fm.getDescent()) / 2 + (int) (h * 0.10);
             g2.drawString(txt, tx, ty);
+
+            // Chapéu de formatura (capelo) inclinado sobre o "S" e "A"
+            Graphics2D gCap = (Graphics2D) g2.create();
+            gCap.translate(w * 0.38, h * 0.28);
+            gCap.rotate(Math.toRadians(-12));
+
+            double cw = w * 0.38;
+            double ch = h * 0.16;
+            Path2D topo = new Path2D.Float();
+            topo.moveTo(0, -ch * 0.55);
+            topo.lineTo(cw * 0.55, 0);
+            topo.lineTo(0, ch * 0.55);
+            topo.lineTo(-cw * 0.55, 0);
+            topo.closePath();
+            gCap.fill(topo);
+
+            // Base do capelo
+            Path2D base = new Path2D.Float();
+            base.moveTo(-cw * 0.26, ch * 0.35);
+            base.lineTo(0, ch * 0.60);
+            base.lineTo(cw * 0.26, ch * 0.35);
+            base.lineTo(cw * 0.26, ch * 0.90);
+            base.quadTo(0, ch * 1.15, -cw * 0.26, ch * 0.90);
+            base.closePath();
+            gCap.fill(base);
+
+            // Pendão lateral esquerdo
+            gCap.setStroke(new BasicStroke(Math.max(1.2f, w * 0.03f), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            gCap.drawLine((int) (-cw * 0.44), 0, (int) (-cw * 0.44), (int) (ch * 1.10));
+            gCap.dispose();
 
             g2.dispose();
         }
@@ -341,5 +367,23 @@ public class EstiloSAR {
 
         rodape.add(logoRodape, BorderLayout.EAST);
         return rodape;
+    }
+
+    public static String validarTextoSemNumeros(String texto, String nomeCampo) {
+        String valor = texto == null ? "" : texto.trim();
+        if (valor.isEmpty()) {
+            throw new IllegalArgumentException("O campo '" + nomeCampo + "' não pode ficar vazio.");
+        }
+        if (valor.matches(".*\\d.*")) {
+            throw new IllegalArgumentException("O campo '" + nomeCampo + "' não pode conter números.");
+        }
+        return valor;
+    }
+
+    public static int validarPositivo(int valor, String nomeCampo) {
+        if (valor <= 0) {
+            throw new IllegalArgumentException("O campo '" + nomeCampo + "' deve ser maior que zero.");
+        }
+        return valor;
     }
 }

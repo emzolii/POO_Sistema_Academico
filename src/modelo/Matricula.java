@@ -80,11 +80,18 @@ public class Matricula {
         this.disciplina = disciplina;
     }
 
+    private void validarNota(double nota) {
+        if (nota < 0.0 || nota > 10.0) {
+            throw new IllegalArgumentException("A nota deve estar entre 0 e 10.");
+        }
+    }
+
     public double getNota01() {
         return nota01;
     }
 
     public void setNota01(double nota01) {
+        validarNota(nota01);
         this.nota01 = nota01;
         this.calcularMedia();
     }
@@ -94,6 +101,7 @@ public class Matricula {
     }
 
     public void setNota02(double nota02) {
+        validarNota(nota02);
         this.nota02 = nota02;
         this.calcularMedia();
     }
@@ -103,6 +111,7 @@ public class Matricula {
     }
 
     public void setNota03(double nota03) {
+        validarNota(nota03);
         this.nota03 = nota03;
         this.calcularMedia();
     }
@@ -112,6 +121,7 @@ public class Matricula {
     }
 
     public void setNota04(double nota04) {
+        validarNota(nota04);
         this.nota04 = nota04;
         this.calcularMedia();
     }

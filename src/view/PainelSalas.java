@@ -198,10 +198,9 @@ public class PainelSalas extends JPanel {
 
     private void salvarSala() {
         try {
-            String blocoStr = cadBloco.getText().trim();
-            if (blocoStr.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Informe o bloco.", "Aviso", JOptionPane.WARNING_MESSAGE);
-                return;
+            String blocoStr = EstiloSAR.validarTextoSemNumeros(cadBloco.getText(), "Bloco");
+            if (blocoStr.length() != 1) {
+                throw new IllegalArgumentException("O bloco deve ser apenas 1 letra (ex: B).");
             }
             char bloco = blocoStr.charAt(0);
             int numero = Integer.parseInt(cadNumero.getText().trim());
@@ -212,6 +211,8 @@ public class PainelSalas extends JPanel {
             mostrarMenu();
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this, "Número e Capacidade devem ser inteiros.", "Erro", JOptionPane.ERROR_MESSAGE);
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Aviso", JOptionPane.WARNING_MESSAGE);
         }
     }
 
@@ -237,14 +238,22 @@ public class PainelSalas extends JPanel {
             return;
         }
         try {
-            salaEmEdicao.setBloco(atuBloco.getText().trim().charAt(0));
+            String blocoStr = EstiloSAR.validarTextoSemNumeros(atuBloco.getText(), "Bloco");
+            if (blocoStr.length() != 1) {
+                throw new IllegalArgumentException("O bloco deve ser apenas 1 letra (ex: B).");
+            }
+            salaEmEdicao.setBloco(blocoStr.charAt(0));
             salaEmEdicao.setNumero(Integer.parseInt(atuNumero.getText().trim()));
             salaEmEdicao.setCapacidade(Integer.parseInt(atuCapacidade.getText().trim()));
             salaDAO.atualizar(salaEmEdicao);
             JOptionPane.showMessageDialog(this, "Sala atualizada!");
             mostrarMenu();
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Número e Capacidade devem ser inteiros.", "Erro", JOptionPane.ERROR_MESSAGE);
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Aviso", JOptionPane.WARNING_MESSAGE);
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Dados inválidos: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Erro ao atualizar: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
         }
     }
 

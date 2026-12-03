@@ -12,9 +12,9 @@ public class Sala {
 
     public Sala(int id, char bloco, int numero, int capacidade) {
         this.id = id;
-        this.bloco = bloco;
-        this.numero = numero;
-        this.capacidade = capacidade;
+        setBloco(bloco);
+        setNumero(numero);
+        setCapacidade(capacidade);
     }
 
     public int getId() {
@@ -30,7 +30,10 @@ public class Sala {
     }
 
     public void setBloco(char bloco) {
-        this.bloco = bloco;
+        if (!Character.isLetter(bloco)) {
+            throw new IllegalArgumentException("O bloco deve ser uma letra.");
+        }
+        this.bloco = Character.toUpperCase(bloco);
     }
 
     public int getNumero() {
@@ -38,6 +41,9 @@ public class Sala {
     }
 
     public void setNumero(int numero) {
+        if (numero <= 0) {
+            throw new IllegalArgumentException("O número da sala deve ser maior que zero.");
+        }
         this.numero = numero;
     }
 
@@ -46,6 +52,9 @@ public class Sala {
     }
 
     public void setCapacidade(int capacidade) {
+        if (capacidade <= 0) {
+            throw new IllegalArgumentException("A capacidade da sala deve ser maior que zero.");
+        }
         this.capacidade = capacidade;
     }
 }

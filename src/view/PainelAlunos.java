@@ -220,27 +220,36 @@ public class PainelAlunos extends JPanel {
         return painel;
     }
 
+    private void validarDadosAluno(String nome, String email, String rua, String cidade, String uf, int matricula, int numero) {
+        EstiloSAR.validarTextoSemNumeros(nome, "Nome");
+        EstiloSAR.validarTextoSemNumeros(cidade, "Cidade");
+        EstiloSAR.validarTextoSemNumeros(uf, "UF");
+        if (!uf.matches("[a-zA-Z]{2}")) {
+            throw new IllegalArgumentException("A UF deve ter exatamente 2 letras (ex: PE).");
+        }
+        if (rua.isEmpty()) {
+            throw new IllegalArgumentException("O campo 'Rua' não pode ficar vazio.");
+        }
+        int arroba = email.indexOf("@");
+        int ponto = email.lastIndexOf(".");
+        if (arroba <= 0 || ponto <= arroba + 1 || ponto == email.length() - 1) {
+            throw new IllegalArgumentException("Digite um e-mail válido!");
+        }
+        EstiloSAR.validarPositivo(matricula, "Matrícula");
+        EstiloSAR.validarPositivo(numero, "Número");
+    }
+
     private void salvarAluno() {
         try {
             String nome = cadNome.getText().trim();
             String email = cadEmail.getText().trim();
             String rua = cadRua.getText().trim();
             String cidade = cadCidade.getText().trim();
-            String uf = cadUf.getText().trim();
+            String uf = cadUf.getText().trim().toUpperCase();
             int matricula = Integer.parseInt(cadMatricula.getText().trim());
             int numero = Integer.parseInt(cadNumero.getText().trim());
 
-            if (nome.isEmpty() || email.isEmpty() || rua.isEmpty() || cidade.isEmpty() || uf.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Preencha todos os campos obrigatórios.", "Aviso", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
-            int arroba = email.indexOf("@");
-            int ponto = email.lastIndexOf(".");
-
-            if (arroba <= 0 || ponto <= arroba + 1 || ponto == email.length() - 1) {
-                JOptionPane.showMessageDialog(this, "Digite um e-mail válido!", "Aviso", JOptionPane.WARNING_MESSAGE);
-            return;
-            }
+            validarDadosAluno(nome, email, rua, cidade, uf, matricula, numero);
 
             Aluno aluno = new Aluno(nome, matricula, email, new Endereco(rua, numero, cidade, uf));
             alunoDAO.salvar(aluno);
@@ -248,6 +257,8 @@ public class PainelAlunos extends JPanel {
             mostrarMenu();
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this, "Matrícula e Número devem ser valores inteiros.", "Erro", JOptionPane.ERROR_MESSAGE);
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Aviso", JOptionPane.WARNING_MESSAGE);
         } catch (RegistroDuplicadoException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Matrícula Duplicada", JOptionPane.ERROR_MESSAGE);
         } catch (Exception e) {
@@ -283,29 +294,27 @@ public class PainelAlunos extends JPanel {
             return;
         }
         try {
+            String nome = atuNome.getText().trim();
             String email = atuEmail.getText().trim();
-            int arroba = email.indexOf("@");
-            int ponto = email.lastIndexOf(".");
+            String rua = atuRua.getText().trim();
+            String cidade = atuCidade.getText().trim();
+            String uf = atuUf.getText().trim().toUpperCase();
+            int matricula = Integer.parseInt(atuMatricula.getText().trim());
+            int numero = Integer.parseInt(atuNumero.getText().trim());
 
-            if (arroba <= 0 || ponto <= arroba + 1 || ponto == email.length() - 1) {
-            JOptionPane.showMessageDialog(this, "Digite um e-mail válido!", "Aviso", JOptionPane.WARNING_MESSAGE);
-            return;
-            }
+            validarDadosAluno(nome, email, rua, cidade, uf, matricula, numero);
 
-            alunoEmEdicao.setNome(atuNome.getText().trim());
-            alunoEmEdicao.setMatricula(Integer.parseInt(atuMatricula.getText().trim()));
+            alunoEmEdicao.setNome(nome);
+            alunoEmEdicao.setMatricula(matricula);
             alunoEmEdicao.setEmail(email);
-            alunoEmEdicao.setEndereco(new Endereco(
-                atuRua.getText().trim(),
-                Integer.parseInt(atuNumero.getText().trim()),
-                atuCidade.getText().trim(),
-                atuUf.getText().trim()
-            ));
+            alunoEmEdicao.setEndereco(new Endereco(rua, numero, cidade, uf));
             alunoDAO.atualizar(alunoEmEdicao);
             JOptionPane.showMessageDialog(this, "Aluno atualizado com sucesso!");
             mostrarMenu();
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this, "Matrícula e Número devem ser valores inteiros.", "Erro", JOptionPane.ERROR_MESSAGE);
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Aviso", JOptionPane.WARNING_MESSAGE);
         } catch (RegistroDuplicadoException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
         } catch (Exception e) {

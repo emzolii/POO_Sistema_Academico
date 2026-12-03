@@ -244,12 +244,8 @@ public class PainelCursos extends JPanel {
 
     private void salvarCurso() {
         try {
-            String nome = cadNome.getText().trim();
+            String nome = EstiloSAR.validarTextoSemNumeros(cadNome.getText(), "Nome do curso");
             int carga = Integer.parseInt(cadCarga.getText().trim());
-            if (nome.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Informe o nome do curso.", "Aviso", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
             Curso c = new Curso(0, nome, carga);
             cursoDAO.salvar(c);
             JOptionPane.showMessageDialog(this, "Curso salvo! (ID: " + c.getIdCurso() + ")");
@@ -282,11 +278,7 @@ public class PainelCursos extends JPanel {
             return;
         }
         try {
-            String nome = atuNome.getText().trim();
-            if (nome.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Informe o nome do curso.", "Aviso", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
+            String nome = EstiloSAR.validarTextoSemNumeros(atuNome.getText(), "Nome do curso");
             cursoEmEdicao.setNome(nome);
             cursoEmEdicao.setCargaHoraria(Integer.parseInt(atuCarga.getText().trim()));
             cursoDAO.atualizar(cursoEmEdicao);

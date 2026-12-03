@@ -256,7 +256,7 @@ public class PainelDisciplinas extends JPanel {
 
     private void salvarDisciplina() {
         try {
-            int codigo = Integer.parseInt(cadCodigo.getText().trim());
+            int codigo = EstiloSAR.validarPositivo(Integer.parseInt(cadCodigo.getText().trim()), "Código");
             String nome = cadNome.getText().trim();
             int carga = Integer.parseInt(cadCarga.getText().trim());
             int vagas = Integer.parseInt(cadVagas.getText().trim());

@@ -275,6 +275,8 @@ public class PainelMatriculas extends JPanel {
             JOptionPane.showMessageDialog(this, "Notas e situações atualizadas no banco!");
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this, "Digite apenas números válidos para as notas.", "Erro", JOptionPane.ERROR_MESSAGE);
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Aviso", JOptionPane.WARNING_MESSAGE);
         }
     }
 

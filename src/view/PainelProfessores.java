@@ -200,16 +200,16 @@ public class PainelProfessores extends JPanel {
     }
 
     private void salvarProfessor() {
-        String nome = cadNome.getText().trim();
-        String depto = cadDepto.getText().trim();
-        if (nome.isEmpty() || depto.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Preencha nome e departamento.", "Aviso", JOptionPane.WARNING_MESSAGE);
-            return;
+        try {
+            String nome = EstiloSAR.validarTextoSemNumeros(cadNome.getText(), "Nome");
+            String depto = EstiloSAR.validarTextoSemNumeros(cadDepto.getText(), "Departamento");
+            Professor p = new Professor(nome, depto);
+            professorDAO.salvar(p);
+            JOptionPane.showMessageDialog(this, "Professor cadastrado com sucesso! (ID: " + p.getId() + ")");
+            mostrarMenu();
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Aviso", JOptionPane.WARNING_MESSAGE);
         }
-        Professor p = new Professor(nome, depto);
-        professorDAO.salvar(p);
-        JOptionPane.showMessageDialog(this, "Professor cadastrado com sucesso! (ID: " + p.getId() + ")");
-        mostrarMenu();
     }
 
     private void buscarParaAtualizar() {
@@ -232,11 +232,17 @@ public class PainelProfessores extends JPanel {
             JOptionPane.showMessageDialog(this, "Busque um professor primeiro.", "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        profEmEdicao.setNome(atuNome.getText().trim());
-        profEmEdicao.setDepartamento(atuDepto.getText().trim());
-        professorDAO.atualizar(profEmEdicao);
-        JOptionPane.showMessageDialog(this, "Professor atualizado com sucesso!");
-        mostrarMenu();
+        try {
+            String nome = EstiloSAR.validarTextoSemNumeros(atuNome.getText(), "Nome");
+            String depto = EstiloSAR.validarTextoSemNumeros(atuDepto.getText(), "Departamento");
+            profEmEdicao.setNome(nome);
+            profEmEdicao.setDepartamento(depto);
+            professorDAO.atualizar(profEmEdicao);
+            JOptionPane.showMessageDialog(this, "Professor atualizado com sucesso!");
+            mostrarMenu();
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Aviso", JOptionPane.WARNING_MESSAGE);
+        }
     }
 
     private void carregarTabela(String filtro) {
