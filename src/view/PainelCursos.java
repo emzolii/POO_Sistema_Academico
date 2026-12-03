@@ -256,6 +256,8 @@ public class PainelCursos extends JPanel {
             mostrarMenu();
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this, "Carga horária deve ser um número inteiro.", "Erro", JOptionPane.ERROR_MESSAGE);
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Aviso", JOptionPane.WARNING_MESSAGE);
         }
     }
 
@@ -280,13 +282,20 @@ public class PainelCursos extends JPanel {
             return;
         }
         try {
-            cursoEmEdicao.setNome(atuNome.getText().trim());
+            String nome = atuNome.getText().trim();
+            if (nome.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Informe o nome do curso.", "Aviso", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            cursoEmEdicao.setNome(nome);
             cursoEmEdicao.setCargaHoraria(Integer.parseInt(atuCarga.getText().trim()));
             cursoDAO.atualizar(cursoEmEdicao);
             JOptionPane.showMessageDialog(this, "Curso atualizado!");
             mostrarMenu();
         } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "Carga horária inválida.", "Erro", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Carga horária deve ser um número inteiro.", "Erro", JOptionPane.ERROR_MESSAGE);
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Aviso", JOptionPane.WARNING_MESSAGE);
         }
     }
 

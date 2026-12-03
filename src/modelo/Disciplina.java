@@ -13,8 +13,8 @@ public class Disciplina {
     public Disciplina(int codigo, String nome, int cargaHoraria, int vagas) {
         this.codigo = codigo;
         this.nome = nome;
-        this.cargaHoraria = cargaHoraria;
-        this.vagas = vagas;
+        setCargaHoraria(cargaHoraria);
+        setVagas(vagas);
         this.vagasDisponiveis = vagas;
     }
 
@@ -75,6 +75,9 @@ public class Disciplina {
     }
 
     public void setCargaHoraria(int cargaHoraria) {
+        if (cargaHoraria <= 0) {
+            throw new IllegalArgumentException("A carga horária deve ser maior que zero.");
+        }
         this.cargaHoraria = cargaHoraria;
     }
 
@@ -83,6 +86,9 @@ public class Disciplina {
     }
 
     public void setVagas(int vagas) {
+        if (vagas <= 0) {
+            throw new IllegalArgumentException("O número de vagas deve ser maior que zero.");
+        }
         this.vagas = vagas;
     }
 
@@ -91,6 +97,9 @@ public class Disciplina {
     }
 
     public void setVagasDisponiveis(int vagasDisponiveis) {
+        if (vagasDisponiveis < 0) {
+            throw new IllegalArgumentException("As vagas disponíveis não podem ser negativas.");
+        }
         this.vagasDisponiveis = vagasDisponiveis;
     }
 }

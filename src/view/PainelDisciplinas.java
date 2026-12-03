@@ -269,8 +269,13 @@ public class PainelDisciplinas extends JPanel {
             mostrarMenu();
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(this, "Código, Carga Horária e Vagas devem ser inteiros.", "Erro", JOptionPane.ERROR_MESSAGE);
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Aviso", JOptionPane.WARNING_MESSAGE);
         } catch (RegistroDuplicadoException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Erro ao salvar: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+            e.printStackTrace();
         }
     }
 
@@ -296,13 +301,22 @@ public class PainelDisciplinas extends JPanel {
             return;
         }
         try {
-            discEmEdicao.setNome(atuNome.getText().trim());
+            String nome = atuNome.getText().trim();
+            if (nome.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Informe o nome da disciplina.", "Aviso", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            discEmEdicao.setNome(nome);
             discEmEdicao.setCargaHoraria(Integer.parseInt(atuCarga.getText().trim()));
             discEmEdicao.setVagas(Integer.parseInt(atuVagas.getText().trim()));
             disciplinaDAO.atualizar(discEmEdicao);
             JOptionPane.showMessageDialog(this, "Disciplina atualizada!");
             mostrarMenu();
-        } catch (NumberFormatException | SalaSemCapacidadeException e) {
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Carga Horária e Vagas devem ser inteiros.", "Erro", JOptionPane.ERROR_MESSAGE);
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Aviso", JOptionPane.WARNING_MESSAGE);
+        } catch (SalaSemCapacidadeException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
         }
     }

@@ -13,7 +13,7 @@ public class Curso {
     public Curso(int idCurso, String nome, int cargaHoraria) {
         this.idCurso = idCurso;
         this.nome = nome;
-        this.cargaHoraria = cargaHoraria;
+        setCargaHoraria(cargaHoraria);
         this.disciplinas = new ArrayList<>();
         this.alunos = new ArrayList<>();
     }
@@ -52,7 +52,7 @@ public class Curso {
     }
 
     public List<Disciplina> getDisciplinas() {
-    return disciplinas;
+        return disciplinas;
     }
 
     public int getIdCurso() {
@@ -76,7 +76,9 @@ public class Curso {
     }
 
     public void setCargaHoraria(int cargaHoraria) {
+        if (cargaHoraria <= 0) {
+            throw new IllegalArgumentException("A carga horária deve ser maior que zero.");
+        }
         this.cargaHoraria = cargaHoraria;
     }
 }
-    
