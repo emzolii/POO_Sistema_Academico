@@ -1,4 +1,5 @@
 package dao;
+
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
@@ -104,34 +105,32 @@ public class ImportadorCSV {
         String separador = linha.contains(";") ? ";" : ",";
         String[] campos = linha.split(separador, -1);
 
-        if (campos.length < 8) {
-            throw new IllegalArgumentException("quantidade de colunas insuficiente (esperado 8 campos).");
+        if (campos.length < 7) {
+            throw new IllegalArgumentException("quantidade de colunas insuficiente (esperado 7 campos).");
         }
 
-        for (int i = 0; i < 8; i++) {
+        for (int i = 0; i < 7; i++) {
             campos[i] = campos[i].trim();
             if (campos[i].isEmpty()) {
                 throw new IllegalArgumentException("campo obrigatório em branco.");
             }
         }
 
-        int id;
         int matricula;
         int numero;
         try {
-            id = Integer.parseInt(campos[0]);
-            matricula = Integer.parseInt(campos[2]);
-            numero = Integer.parseInt(campos[5]);
+            matricula = Integer.parseInt(campos[1]);
+            numero = Integer.parseInt(campos[4]);
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("id, matrícula ou número do endereço inválido.");
+            throw new IllegalArgumentException("matrícula ou número do endereço inválido.");
         }
 
-        String nome = campos[1];
-        String email = campos[3];
-        String rua = campos[4];
-        String cidade = campos[6];
-        String uf = campos[7];
+        String nome = campos[0];
+        String email = campos[2];
+        String rua = campos[3];
+        String cidade = campos[5];
+        String uf = campos[6];
 
-        return new Aluno(id, nome, matricula, email, rua, numero, cidade, uf);
+        return new Aluno(0, nome, matricula, email, rua, numero, cidade, uf);
     }
 }
