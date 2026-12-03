@@ -234,6 +234,13 @@ public class PainelAlunos extends JPanel {
                 JOptionPane.showMessageDialog(this, "Preencha todos os campos obrigatórios.", "Aviso", JOptionPane.WARNING_MESSAGE);
                 return;
             }
+            int arroba = email.indexOf("@");
+            int ponto = email.lastIndexOf(".");
+
+            if (arroba <= 0 || ponto <= arroba + 1 || ponto == email.length() - 1) {
+                JOptionPane.showMessageDialog(this, "Digite um e-mail válido!", "Aviso", JOptionPane.WARNING_MESSAGE);
+            return;
+            }
 
             Aluno aluno = new Aluno(nome, matricula, email, new Endereco(rua, numero, cidade, uf));
             alunoDAO.salvar(aluno);
@@ -276,9 +283,18 @@ public class PainelAlunos extends JPanel {
             return;
         }
         try {
+            String email = atuEmail.getText().trim();
+            int arroba = email.indexOf("@");
+            int ponto = email.lastIndexOf(".");
+
+            if (arroba <= 0 || ponto <= arroba + 1 || ponto == email.length() - 1) {
+            JOptionPane.showMessageDialog(this, "Digite um e-mail válido!", "Aviso", JOptionPane.WARNING_MESSAGE);
+            return;
+            }
+
             alunoEmEdicao.setNome(atuNome.getText().trim());
             alunoEmEdicao.setMatricula(Integer.parseInt(atuMatricula.getText().trim()));
-            alunoEmEdicao.setEmail(atuEmail.getText().trim());
+            alunoEmEdicao.setEmail(email);
             alunoEmEdicao.setEndereco(new Endereco(
                 atuRua.getText().trim(),
                 Integer.parseInt(atuNumero.getText().trim()),
@@ -297,9 +313,19 @@ public class PainelAlunos extends JPanel {
         }
     }
 
-    private void carregarTabela(String filtroNome) {
+    private void carregarTabela(String filtro) {
         modeloTabela.setRowCount(0);
-        List<Aluno> lista = filtroNome.isEmpty() ? alunoDAO.listarTodos() : alunoDAO.buscar(filtroNome);
+        List<Aluno> lista = filtro.isEmpty() ? alunoDAO.listarTodos() : alunoDAO.buscar(filtro);
+
+        if (!filtro.isEmpty() && filtro.matches("\\d+")) {
+            int idBuscado = Integer.parseInt(filtro);
+            for (Aluno a : alunoDAO.listarTodos()) {
+                if (a.getId() == idBuscado && lista.stream().noneMatch(item -> item.getId() == idBuscado)) {
+                    lista.add(0, a);
+                }
+            }
+        }
+
         for (Aluno a : lista) {
             modeloTabela.addRow(new Object[]{
                 a.getId(),
