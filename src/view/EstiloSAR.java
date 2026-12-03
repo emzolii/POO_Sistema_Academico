@@ -54,11 +54,14 @@ public class EstiloSAR {
 
     public static class CampoPilula extends JPanel {
         private final JTextField campo;
+        private boolean focado = false;
+        private static final int RAIO = 14;
 
         public CampoPilula(String rotulo, int colunas) {
-            setLayout(new BorderLayout(8, 0));
+            setLayout(new BorderLayout(10, 0));
             setOpaque(false);
-            setBorder(new EmptyBorder(8, 16, 8, 16));
+            setBorder(new EmptyBorder(10, 14, 10, 14));
+            setCursor(new Cursor(Cursor.TEXT_CURSOR));
 
             JLabel lbl = new JLabel(rotulo);
             lbl.setFont(FONTE_LABEL);
@@ -67,8 +70,30 @@ public class EstiloSAR {
             campo = new JTextField(colunas);
             campo.setFont(FONTE_TEXTO);
             campo.setOpaque(false);
-            campo.setForeground(Color.DARK_GRAY);
-            campo.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(90, 95, 105)));
+            campo.setForeground(new Color(30, 35, 45));
+            campo.setCaretColor(AZUL_ESCURO);
+            campo.setBorder(null);
+
+            campo.addFocusListener(new java.awt.event.FocusAdapter() {
+                @Override
+                public void focusGained(java.awt.event.FocusEvent e) {
+                    focado = true;
+                    repaint();
+                }
+
+                @Override
+                public void focusLost(java.awt.event.FocusEvent e) {
+                    focado = false;
+                    repaint();
+                }
+            });
+
+            addMouseListener(new java.awt.event.MouseAdapter() {
+                @Override
+                public void mouseClicked(java.awt.event.MouseEvent e) {
+                    campo.requestFocusInWindow();
+                }
+            });
 
             add(lbl, BorderLayout.WEST);
             add(campo, BorderLayout.CENTER);
@@ -90,8 +115,19 @@ public class EstiloSAR {
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setColor(CINZA_BOTAO);
-            g2.fill(new RoundRectangle2D.Float(0, 0, getWidth(), getHeight(), getHeight(), getHeight()));
+
+            g2.setColor(BRANCO);
+            g2.fill(new RoundRectangle2D.Float(1, 1, getWidth() - 2, getHeight() - 2, RAIO, RAIO));
+
+            if (focado) {
+                g2.setColor(AZUL_ESCURO);
+                g2.setStroke(new BasicStroke(2f));
+            } else {
+                g2.setColor(new Color(195, 202, 212));
+                g2.setStroke(new BasicStroke(1.2f));
+            }
+            g2.draw(new RoundRectangle2D.Float(1, 1, getWidth() - 3, getHeight() - 3, RAIO, RAIO));
+
             g2.dispose();
             super.paintComponent(g);
         }
